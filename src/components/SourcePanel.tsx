@@ -17,7 +17,7 @@ import { parseSchemaDefinition } from '../adapters/schemaAdapter';
 import { isIiifPayload, parseIiifText } from '../adapters/iiifAdapter';
 import { CorsOrNetworkError, fetchApiPages } from '../adapters/apiAdapter';
 import {
-  ARTIC_API_MAPPING,
+  VAM_API_MAPPING,
   SAMPLE_PRESETS,
   type SamplePreset,
 } from '../samples/presets';
@@ -367,21 +367,21 @@ export const SourcePanel: React.FC<SourcePanelProps> = ({
                 <div className="flex items-center gap-2">
                   <Database className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
                   <span>
-                    Try a live, CORS-enabled public museum API right now: <strong>Art Institute of Chicago</strong>
+                    Try a live, CORS-enabled public museum API right now: <strong>Victoria &amp; Albert Museum (V&amp;A API v2)</strong>
                   </span>
                 </div>
                 <button
                   type="button"
                   disabled={isFetching}
                   onClick={() => {
-                    if (ARTIC_API_MAPPING.apiConfig) {
-                      onApiConfigChange(ARTIC_API_MAPPING.apiConfig);
-                      handleFetchApi(ARTIC_API_MAPPING.apiConfig, ARTIC_API_MAPPING);
+                    if (VAM_API_MAPPING.apiConfig) {
+                      onApiConfigChange(VAM_API_MAPPING.apiConfig);
+                      handleFetchApi(VAM_API_MAPPING.apiConfig, VAM_API_MAPPING);
                     }
                   }}
                   className="rounded-md bg-sky-600 px-3 py-1 text-xs font-medium text-white hover:bg-sky-700 disabled:opacity-50"
                 >
-                  Fetch Live Art Institute Sample
+                  Fetch Live V&amp;A Sample
                 </button>
               </div>
 
@@ -394,7 +394,7 @@ export const SourcePanel: React.FC<SourcePanelProps> = ({
                     type="url"
                     value={apiConfig.url}
                     onChange={(e) => onApiConfigChange({ ...apiConfig, url: e.target.value })}
-                    placeholder="https://api.artic.edu/api/v1/artworks"
+                    placeholder="https://api.vam.ac.uk/v2/objects/search"
                     className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-[#3c3163] dark:bg-[#120e22]"
                   />
                 </div>

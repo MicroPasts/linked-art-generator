@@ -1,6 +1,8 @@
 import type { MappingConfig, SourceFormat } from '../engine/types';
 import metSample50Csv from './met-sample-50.csv?raw';
 import cmaSample50Csv from './cma-sample-50.csv?raw';
+import smgSample50Csv from './smg-sample-50.csv?raw';
+import ngaSample50Csv from './nga-sample-50.csv?raw';
 
 export interface SamplePreset {
   id: string;
@@ -269,44 +271,46 @@ export const LIDO_XML_MAPPING: MappingConfig = {
   ],
 };
 
-export const ARTIC_API_MAPPING: MappingConfig = {
+export const VAM_API_MAPPING: MappingConfig = {
   schemaVersion: '1.0',
-  name: 'Art Institute of Chicago API -> Linked Art',
-  description: 'Live CORS-enabled public museum API preset (api.artic.edu).',
+  name: 'Victoria & Albert Museum API v2 -> Linked Art',
+  description: 'Live CORS-enabled public museum API (api.vam.ac.uk) with IIIF Manifests, Image API & gallery locations.',
   sourceFormat: 'api',
-  baseUri: 'https://www.artic.edu/artworks',
+  baseUri: 'https://collections.vam.ac.uk/item',
   idTemplate: '{baseUri}/{id}',
   entityType: 'HumanMadeObject',
   apiConfig: {
-    url: 'https://api.artic.edu/api/v1/artworks',
+    url: 'https://api.vam.ac.uk/v2/objects/search',
     method: 'GET',
-    rootPath: 'data',
+    rootPath: 'records',
     paginationStrategy: 'page',
     pageParam: 'page',
-    pageSizeParam: 'limit',
+    pageSizeParam: 'page_size',
     pageSize: 10,
     maxPages: 2,
-    delayMs: 300,
-    queryParams: [
-      {
-        key: 'fields',
-        value: 'id,title,artist_title,date_display,medium_display,dimensions,credit_line,place_of_origin,artwork_type_title,main_reference_number',
-      },
-    ],
+    delayMs: 250,
+    queryParams: [{ key: 'images_exist', value: '1' }],
     authPlaceholder: { type: 'none' },
   },
   rules: [
-    { id: 'a1', target: 'id', sourcePaths: ['id'], required: true, transforms: [{ type: 'trim' }] },
-    { id: 'a2', target: '_label', sourcePaths: ['title'], required: true, transforms: [{ type: 'trim' }] },
-    { id: 'a3', target: 'title', sourcePaths: ['title'], transforms: [{ type: 'trim' }] },
-    { id: 'a4', target: 'accession_number', sourcePaths: ['main_reference_number'], transforms: [{ type: 'trim' }] },
-    { id: 'a5', target: 'classification', sourcePaths: ['artwork_type_title'], transforms: [{ type: 'trim' }] },
-    { id: 'a6', target: 'material', sourcePaths: ['medium_display'], multiValue: true, splitDelimiter: ',', transforms: [{ type: 'trim' }] },
-    { id: 'a7', target: 'producer_person', sourcePaths: ['artist_title'], transforms: [{ type: 'trim' }] },
-    { id: 'a8', target: 'production_date', sourcePaths: ['date_display'], transforms: [{ type: 'trim' }] },
-    { id: 'a9', target: 'production_place', sourcePaths: ['place_of_origin'], transforms: [{ type: 'trim' }] },
-    { id: 'a10', target: 'dimension_statement', sourcePaths: ['dimensions'], transforms: [{ type: 'trim' }] },
-    { id: 'a11', target: 'credit_line', sourcePaths: ['credit_line'], transforms: [{ type: 'trim' }] },
+    { id: 'v1', target: 'id', sourcePaths: ['systemNumber'], required: true, transforms: [{ type: 'trim' }] },
+    { id: 'v2', target: '_label', sourcePaths: ['_primaryTitle', 'objectType'], combineDelimiter: ' — ', required: true, transforms: [{ type: 'trim' }] },
+    { id: 'v3', target: 'title', sourcePaths: ['_primaryTitle'], transforms: [{ type: 'trim' }] },
+    { id: 'v4', target: 'accession_number', sourcePaths: ['accessionNumber'], transforms: [{ type: 'trim' }] },
+    { id: 'v5', target: 'classification', sourcePaths: ['objectType'], transforms: [{ type: 'trim' }] },
+    { id: 'v6', target: 'producer_person', sourcePaths: ['_primaryMaker.name'], transforms: [{ type: 'trim' }] },
+    { id: 'v7', target: 'production_date', sourcePaths: ['_primaryDate'], transforms: [{ type: 'trim' }] },
+    { id: 'v8', target: 'production_place', sourcePaths: ['_primaryPlace'], transforms: [{ type: 'trim' }] },
+    {
+      id: 'v9',
+      target: 'current_location',
+      sourcePaths: ['_currentLocation.displayName'],
+      idSourcePath: '_currentLocation.id',
+      idUriTemplate: 'https://collections.vam.ac.uk/place/{id}',
+      transforms: [{ type: 'trim' }],
+    },
+    { id: 'v10', target: 'iiif_manifest', sourcePaths: ['_images._iiif_presentation_url'], transforms: [{ type: 'trim' }] },
+    { id: 'v11', target: 'iiif_image_service', sourcePaths: ['_images._iiif_image_base_url'], transforms: [{ type: 'trim' }] },
   ],
 };
 
@@ -640,7 +644,85 @@ export const CIIM_JSON_MAPPING: MappingConfig = {
   ],
 };
 
+export const SAMPLE_SMG_CSV = smgSample50Csv;
+
+export const SMG_CSV_MAPPING: MappingConfig = {
+  schemaVersion: '1.0',
+  name: 'Science Museum Group CSV (50 records) -> Linked Art',
+  description: '50 real records sampled from Science Museum Group open dataset.',
+  sourceFormat: 'csv',
+  baseUri: 'https://collection.sciencemuseumgroup.org.uk',
+  idTemplate: '{baseUri}/objects/{id}',
+  entityType: 'HumanMadeObject',
+  rules: [
+    { id: 'smg1', target: 'id', sourcePaths: ['uid'], required: true, transforms: [{ type: 'trim' }] },
+    { id: 'smg2', target: '_label', sourcePaths: ['title', 'object_name'], combineDelimiter: ' — ', required: true, transforms: [{ type: 'trim' }] },
+    { id: 'smg3', target: 'title', sourcePaths: ['title'], transforms: [{ type: 'trim' }] },
+    { id: 'smg4', target: 'accession_number', sourcePaths: ['identifier'], transforms: [{ type: 'trim' }] },
+    { id: 'smg5', target: 'classification', sourcePaths: ['category'], transforms: [{ type: 'trim' }] },
+    { id: 'smg6', target: 'material', sourcePaths: ['material'], multiValue: true, splitDelimiter: ';', transforms: [{ type: 'trim' }] },
+    { id: 'smg7', target: 'producer_person', sourcePaths: ['maker'], multiValue: true, splitDelimiter: ';', transforms: [{ type: 'trim' }] },
+    { id: 'smg8', target: 'production_date', sourcePaths: ['date'], transforms: [{ type: 'trim' }] },
+    { id: 'smg9', target: 'production_place', sourcePaths: ['place'], multiValue: true, splitDelimiter: ';', transforms: [{ type: 'trim' }] },
+    { id: 'smg10', target: 'description', sourcePaths: ['description'], transforms: [{ type: 'trim' }] },
+    { id: 'smg11', target: 'representation_image', sourcePaths: ['image'], transforms: [{ type: 'trim' }] },
+  ],
+};
+
+export const SAMPLE_NGA_CSV = ngaSample50Csv;
+
+export const NGA_CSV_MAPPING: MappingConfig = {
+  schemaVersion: '1.0',
+  name: 'National Gallery of Art Open Data CSV (50 records) -> Linked Art',
+  description: '50 real records sampled from NationalGalleryOfArt/opendata objects.csv.',
+  sourceFormat: 'csv',
+  baseUri: 'https://www.nga.gov/collection',
+  idTemplate: '{baseUri}/art-object-page.{id}.html',
+  entityType: 'HumanMadeObject',
+  rules: [
+    { id: 'nga1', target: 'id', sourcePaths: ['objectid'], required: true, transforms: [{ type: 'trim' }] },
+    { id: 'nga2', target: '_label', sourcePaths: ['title'], required: true, transforms: [{ type: 'trim' }] },
+    { id: 'nga3', target: 'title', sourcePaths: ['title'], transforms: [{ type: 'trim' }] },
+    { id: 'nga4', target: 'accession_number', sourcePaths: ['accessionnum'], transforms: [{ type: 'trim' }] },
+    { id: 'nga5', target: 'other_identifier', sourcePaths: ['uuid'], transforms: [{ type: 'trim' }] },
+    { id: 'nga6', target: 'classification', sourcePaths: ['classification'], transforms: [{ type: 'trim' }] },
+    { id: 'nga7', target: 'materials_statement', sourcePaths: ['medium'], transforms: [{ type: 'trim' }] },
+    { id: 'nga8', target: 'producer_person', sourcePaths: ['attribution'], transforms: [{ type: 'trim' }] },
+    { id: 'nga9', target: 'production_date', sourcePaths: ['displaydate'], transforms: [{ type: 'trim' }] },
+    { id: 'nga10', target: 'dimension_statement', sourcePaths: ['dimensions'], transforms: [{ type: 'trim' }] },
+    { id: 'nga11', target: 'inscription', sourcePaths: ['inscription'], transforms: [{ type: 'trim' }] },
+    { id: 'nga12', target: 'mark_statement', sourcePaths: ['markings'], transforms: [{ type: 'trim' }] },
+    { id: 'nga13', target: 'provenance', sourcePaths: ['provenancetext'], transforms: [{ type: 'trim' }] },
+    { id: 'nga14', target: 'credit_line', sourcePaths: ['creditline'], transforms: [{ type: 'trim' }] },
+    { id: 'nga15', target: 'current_keeper', sourcePaths: ['departmentabbr'], transforms: [{ type: 'trim' }] },
+    {
+      id: 'nga16',
+      target: 'equivalent',
+      sourcePaths: ['wikidataid'],
+      transforms: [{ type: 'trim' }, { type: 'prefix', value: 'https://www.wikidata.org/entity/' }],
+    },
+  ],
+};
+
 export const SAMPLE_PRESETS: SamplePreset[] = [
+  {
+    id: 'smg-csv',
+    name: 'Science Museum Group (50)',
+    format: 'csv',
+    badge: 'SMG CSV',
+    description: '50 real UK Science Museum Group records (uid, maker, material, date, image).',
+    rawData: SAMPLE_SMG_CSV,
+    mapping: SMG_CSV_MAPPING,
+  },
+  {
+    id: 'nga-csv',
+    name: 'National Gallery of Art (50)',
+    format: 'csv',
+    badge: 'NGA CSV',
+    description: '50 real NGA open-data records with provenance, inscriptions & Wikidata IDs.',
+    rawData: SAMPLE_NGA_CSV,
+    mapping: NGA_CSV_MAPPING,
+  },
   {
     id: 'met-csv',
     name: 'Met Museum Open Access (50)',

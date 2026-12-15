@@ -29,16 +29,16 @@ import type {
 type ActiveTab = 'source' | 'mapping' | 'batch';
 
 const DEFAULT_API_CONFIG: ApiConnectionMetadata = {
-  url: 'https://api.artic.edu/api/v1/artworks',
+  url: 'https://api.vam.ac.uk/v2/objects/search',
   method: 'GET',
-  rootPath: 'data',
+  rootPath: 'records',
   paginationStrategy: 'page',
   pageParam: 'page',
-  pageSizeParam: 'limit',
+  pageSizeParam: 'page_size',
   pageSize: 10,
   maxPages: 2,
-  delayMs: 300,
-  queryParams: [],
+  delayMs: 250,
+  queryParams: [{ key: 'images_exist', value: '1' }],
   authPlaceholder: { type: 'none' },
 };
 

@@ -14,6 +14,7 @@ import {
   IIIF_MANIFEST_MAPPING,
   MET_CSV_MAPPING,
   NESTED_JSON_MAPPING,
+  NGA_CSV_MAPPING,
   SAMPLE_CIIM_JSON,
   SAMPLE_CMA_CSV,
   SAMPLE_IIIF_V3_MANIFEST,
@@ -21,6 +22,9 @@ import {
   SAMPLE_MET_CSV,
   SAMPLE_MUSEUM_CSV,
   SAMPLE_NESTED_JSON,
+  SAMPLE_NGA_CSV,
+  SAMPLE_SMG_CSV,
+  SMG_CSV_MAPPING,
   TMS_CSV_MAPPING,
 } from '../samples/presets';
 import { LINKED_ART_CONTEXT } from './types';
@@ -202,6 +206,18 @@ describe('Linked Art Generator Engine', () => {
       'https://collection.example-museum.org/place/loc-gal-4'
     );
     expect(ciimRes.warnings.filter((w) => w.severity === 'error')).toHaveLength(0);
+
+    const smg = parseCsvText(SAMPLE_SMG_CSV);
+    expect(smg.records.length).toBe(50);
+    const smgRes = mapRecordToLinkedArt(smg.records[0], SMG_CSV_MAPPING, 0);
+    expect(smgRes.document.id).toContain('https://collection.sciencemuseumgroup.org.uk/objects/');
+    expect(smgRes.warnings.filter((w) => w.severity === 'error')).toHaveLength(0);
+
+    const nga = parseCsvText(SAMPLE_NGA_CSV);
+    expect(nga.records.length).toBe(50);
+    const ngaRes = mapRecordToLinkedArt(nga.records[0], NGA_CSV_MAPPING, 0);
+    expect(ngaRes.document.id).toContain('https://www.nga.gov/collection/art-object-page.');
+    expect(ngaRes.warnings.filter((w) => w.severity === 'error')).toHaveLength(0);
   });
 
   it('maps Acquisition, Move, and TransferOfCustody provenance events with ISO TimeSpans and locations', () => {
