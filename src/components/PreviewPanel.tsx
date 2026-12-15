@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   XCircle,
   CheckCircle2,
+  ExternalLink,
 } from 'lucide-react';
 import type { MappingResult } from '../engine/types';
 
@@ -15,6 +16,28 @@ interface PreviewPanelProps {
   recordIndex: number;
   totalRecords: number;
   onChangeIndex: (index: number) => void;
+}
+
+async function compressJsonToBase64Url(jsonStr: string): Promise<string> {
+  const bytes = new TextEncoder().encode(jsonStr);
+  let outputBytes: Uint8Array;
+
+  if (typeof CompressionStream !== 'undefined') {
+    const cs = new CompressionStream('gzip');
+    const writer = cs.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const compressed = await new Response(cs.readable).arrayBuffer();
+    outputBytes = new Uint8Array(compressed);
+  } else {
+    outputBytes = bytes;
+  }
+
+  let binary = '';
+  for (let i = 0; i < outputBytes.length; i++) {
+    binary += String.fromCharCode(outputBytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 export const PreviewPanel: React.FC<PreviewPanelProps> = ({
@@ -26,6 +49,14 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   const [copied, setCopied] = useState(false);
 
   const jsonText = result ? JSON.stringify(result.document, null, 2) : '';
+
+  const handleOpenValidator = async () => {
+    if (!result) return;
+    if (jsonText) navigator.clipboard?.writeText(jsonText).catch(() => {});
+    const compressed = await compressJsonToBase64Url(JSON.stringify(result.document));
+    const url = `https://micropasts.github.io/linked-art-validator/workbench.html#json-gz=${compressed}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
 
   const handleCopy = async () => {
     if (!jsonText) return;
@@ -79,6 +110,17 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? 'Copied' : 'Copy'}
           </button>
+          {result && (
+            <button
+              type="button"
+              onClick={handleOpenValidator}
+              className="inline-flex items-center gap-1 rounded-md bg-[#2c1f6d] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#1f1550] dark:bg-[#5b48b8] dark:hover:bg-[#6e5ad0]"
+              title="Open gzip-compressed JSON-LD hash in MicroPasts Linked Art Validator Workbench (also copies JSON to clipboard)"
+            >
+              Validate
+              <ExternalLink className="h-3 w-3" />
+            </button>
+          )}
         </div>
       </div>
 
