@@ -60,6 +60,7 @@ export type LinkedArtTargetPattern =
   | 'producer_group'
   | 'production_date'
   | 'production_place'
+  | 'production_place_coords'
   | 'production_technique'
   | 'production_influenced_by'
   | 'destroyed_date'
@@ -67,6 +68,7 @@ export type LinkedArtTargetPattern =
   | 'current_owner'
   | 'current_keeper'
   | 'current_location'
+  | 'current_location_coords'
   | 'current_permanent_location'
   | 'subject_to_right'
   // Events, Provenance & Sets
@@ -75,8 +77,21 @@ export type LinkedArtTargetPattern =
   | 'acquisition_source'
   | 'acquisition_recipient'
   | 'acquisition_date'
+  | 'acquisition_place'
+  | 'acquisition_place_coords'
   | 'acquisition_method'
+  | 'move_from'
+  | 'move_to'
+  | 'move_date'
+  | 'move_actor'
+  | 'move_type'
+  | 'custody_from'
+  | 'custody_to'
+  | 'custody_date'
+  | 'custody_place'
+  | 'custody_type'
   | 'encounter_place'
+  | 'encounter_place_coords'
   | 'encounter_date'
   | 'encounter_agent'
   // IIIF, Digital & Web
@@ -383,6 +398,13 @@ export const TARGET_PATTERNS: TargetPatternMeta[] = [
     supportsMultiValue: true,
   },
   {
+    id: 'production_place_coords',
+    label: 'Production Place Coordinates (WKT / GeoJSON)',
+    group: 'Production & Lifecycle',
+    description: 'WKT (`POINT(lon lat)`), GeoJSON, or `lat, lon` in `produced_by.took_place_at[].defined_by`.',
+    supportsMultiValue: false,
+  },
+  {
     id: 'production_technique',
     label: 'Production Technique',
     group: 'Production & Lifecycle',
@@ -424,6 +446,13 @@ export const TARGET_PATTERNS: TargetPatternMeta[] = [
     label: 'Current Location / Gallery',
     group: 'Location, Custody & Rights',
     description: 'Current gallery, room, or storage in `current_location` (`Place`).',
+    supportsMultiValue: false,
+  },
+  {
+    id: 'current_location_coords',
+    label: 'Current Location Coordinates (WKT / GeoJSON)',
+    group: 'Location, Custody & Rights',
+    description: 'WKT (`POINT(lon lat)`), GeoJSON, or `lat, lon` in `current_location.defined_by`.',
     supportsMultiValue: false,
   },
   {
@@ -474,9 +503,23 @@ export const TARGET_PATTERNS: TargetPatternMeta[] = [
   },
   {
     id: 'acquisition_date',
-    label: 'Acquisition Date',
+    label: 'Acquisition Date (ISO TimeSpan)',
     group: 'Events, Provenance & Sets',
-    description: 'Date of acquisition in `changed_ownership_through.timespan`.',
+    description: 'Date of acquisition in `changed_ownership_through.timespan` with ISO-8601 bounds.',
+    supportsMultiValue: false,
+  },
+  {
+    id: 'acquisition_place',
+    label: 'Acquisition Place (took_place_at)',
+    group: 'Events, Provenance & Sets',
+    description: 'Location of ownership transfer in `changed_ownership_through.took_place_at`.',
+    supportsMultiValue: true,
+  },
+  {
+    id: 'acquisition_place_coords',
+    label: 'Acquisition Place Coordinates (WKT / GeoJSON)',
+    group: 'Events, Provenance & Sets',
+    description: 'WKT (`POINT(lon lat)`), GeoJSON, or `lat, lon` in `changed_ownership_through.took_place_at[].defined_by`.',
     supportsMultiValue: false,
   },
   {
@@ -487,11 +530,88 @@ export const TARGET_PATTERNS: TargetPatternMeta[] = [
     supportsMultiValue: false,
   },
   {
+    id: 'move_from',
+    label: 'Move From Location (Move.moved_from)',
+    group: 'Events, Provenance & Sets',
+    description: 'Origin location of a `Move` event in `moved_by.moved_from` (`Place`).',
+    supportsMultiValue: false,
+  },
+  {
+    id: 'move_to',
+    label: 'Move To Location (Move.moved_to)',
+    group: 'Events, Provenance & Sets',
+    description: 'Destination location of a `Move` event in `moved_by.moved_to` (`Place`).',
+    supportsMultiValue: false,
+  },
+  {
+    id: 'move_date',
+    label: 'Move Date (Move.timespan)',
+    group: 'Events, Provenance & Sets',
+    description: 'Date of `Move` event in `moved_by.timespan` with ISO-8601 bounds.',
+    supportsMultiValue: false,
+  },
+  {
+    id: 'move_actor',
+    label: 'Move Actor (Move.carried_out_by)',
+    group: 'Events, Provenance & Sets',
+    description: 'Agent/institution responsible for the `Move` event.',
+    supportsMultiValue: true,
+  },
+  {
+    id: 'move_type',
+    label: 'Move Event Type (Move.classified_as)',
+    group: 'Events, Provenance & Sets',
+    description: 'Classification term for `Move` event (e.g., loan, exhibition transfer).',
+    supportsMultiValue: false,
+  },
+  {
+    id: 'custody_from',
+    label: 'Custody Transferred From (TransferOfCustody)',
+    group: 'Events, Provenance & Sets',
+    description: 'Previous custodian in `changed_custody_through.transferred_custody_from`.',
+    supportsMultiValue: true,
+  },
+  {
+    id: 'custody_to',
+    label: 'Custody Transferred To (TransferOfCustody)',
+    group: 'Events, Provenance & Sets',
+    description: 'Receiving custodian in `changed_custody_through.transferred_custody_to`.',
+    supportsMultiValue: true,
+  },
+  {
+    id: 'custody_date',
+    label: 'Custody Transfer Date (ISO TimeSpan)',
+    group: 'Events, Provenance & Sets',
+    description: 'Date of custody transfer in `changed_custody_through.timespan`.',
+    supportsMultiValue: false,
+  },
+  {
+    id: 'custody_place',
+    label: 'Custody Transfer Place (took_place_at)',
+    group: 'Events, Provenance & Sets',
+    description: 'Location of custody transfer in `changed_custody_through.took_place_at`.',
+    supportsMultiValue: true,
+  },
+  {
+    id: 'custody_type',
+    label: 'Custody Transfer Type (classified_as)',
+    group: 'Events, Provenance & Sets',
+    description: 'Classification term for `TransferOfCustody` (e.g., long-term loan, deposit).',
+    supportsMultiValue: false,
+  },
+  {
     id: 'encounter_place',
     label: 'Findspot / Discovery Place',
     group: 'Events, Provenance & Sets',
     description: 'Excavation or discovery location in `encountered_by.took_place_at`.',
     supportsMultiValue: true,
+  },
+  {
+    id: 'encounter_place_coords',
+    label: 'Findspot Coordinates (WKT / GeoJSON)',
+    group: 'Events, Provenance & Sets',
+    description: 'WKT (`POINT(lon lat)`), GeoJSON, or `lat, lon` in `encountered_by.took_place_at[].defined_by`.',
+    supportsMultiValue: false,
   },
   {
     id: 'encounter_date',
@@ -651,6 +771,7 @@ export interface LinkedArtPlace {
   id?: string;
   type: 'Place';
   _label: string;
+  defined_by?: string;
 }
 
 export interface LinkedArtTimeSpan {
@@ -713,6 +834,25 @@ export interface LinkedArtAcquisition {
   classified_as?: LinkedArtTypeRef[];
   transferred_title_from?: LinkedArtAgent[];
   transferred_title_to?: LinkedArtAgent[];
+  took_place_at?: LinkedArtPlace[];
+  timespan?: LinkedArtTimeSpan;
+}
+
+export interface LinkedArtMove {
+  type: 'Move';
+  classified_as?: LinkedArtTypeRef[];
+  moved_from?: LinkedArtPlace;
+  moved_to?: LinkedArtPlace;
+  carried_out_by?: LinkedArtAgent[];
+  timespan?: LinkedArtTimeSpan;
+}
+
+export interface LinkedArtTransferOfCustody {
+  type: 'TransferOfCustody';
+  classified_as?: LinkedArtTypeRef[];
+  transferred_custody_from?: LinkedArtAgent[];
+  transferred_custody_to?: LinkedArtAgent[];
+  took_place_at?: LinkedArtPlace[];
   timespan?: LinkedArtTimeSpan;
 }
 
@@ -762,6 +902,8 @@ export interface LinkedArtObject {
   subject_to?: LinkedArtRight[];
   member_of?: LinkedArtSet[];
   changed_ownership_through?: LinkedArtAcquisition[];
+  changed_custody_through?: LinkedArtTransferOfCustody[];
+  moved_by?: LinkedArtMove[];
   encountered_by?: LinkedArtEncounter[];
   subject_of?: LinkedArtSubjectOf[];
   representation?: LinkedArtVisualItem[];

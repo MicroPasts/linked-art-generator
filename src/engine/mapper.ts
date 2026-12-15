@@ -11,6 +11,7 @@ import {
   type LinkedArtIdentifier,
   type LinkedArtLinguisticObject,
   type LinkedArtMaterialRef,
+  type LinkedArtMove,
   type LinkedArtObject,
   type LinkedArtPlace,
   type LinkedArtProduction,
@@ -18,6 +19,7 @@ import {
   type LinkedArtSet,
   type LinkedArtSubjectOf,
   type LinkedArtTimeSpan,
+  type LinkedArtTransferOfCustody,
   type LinkedArtTypeRef,
   type LinkedArtVisualItem,
   type MappingConfig,
@@ -66,13 +68,28 @@ export function mapRecordToLinkedArt(
   const currentOwner: LinkedArtAgent[] = [];
   const currentKeeper: LinkedArtAgent[] = [];
   let currentLocation: LinkedArtPlace | undefined;
+  let currentLocationCoords: string | undefined;
   let currentPermanentLocation: LinkedArtPlace | undefined;
+  let productionPlaceCoords: string | undefined;
+  let acquisitionPlaceCoords: string | undefined;
+  let encounterPlaceCoords: string | undefined;
   const subjectTo: LinkedArtRight[] = [];
   const memberOf: LinkedArtSet[] = [];
   const acquisitionSources: LinkedArtAgent[] = [];
   const acquisitionRecipients: LinkedArtAgent[] = [];
   const acquisitionMethods: LinkedArtTypeRef[] = [];
+  const acquisitionPlaces: LinkedArtPlace[] = [];
   let acquisitionTimespan: LinkedArtTimeSpan | undefined;
+  let moveFrom: LinkedArtPlace | undefined;
+  let moveTo: LinkedArtPlace | undefined;
+  const moveActors: LinkedArtAgent[] = [];
+  const moveTypes: LinkedArtTypeRef[] = [];
+  let moveTimespan: LinkedArtTimeSpan | undefined;
+  const custodyFrom: LinkedArtAgent[] = [];
+  const custodyTo: LinkedArtAgent[] = [];
+  const custodyPlaces: LinkedArtPlace[] = [];
+  const custodyTypes: LinkedArtTypeRef[] = [];
+  let custodyTimespan: LinkedArtTimeSpan | undefined;
   const encounterPlaces: LinkedArtPlace[] = [];
   const encounterAgents: LinkedArtAgent[] = [];
   let encounterTimespan: LinkedArtTimeSpan | undefined;
@@ -190,7 +207,8 @@ export function mapRecordToLinkedArt(
       case 'dimension_width':
       case 'dimension_depth':
       case 'dimension_weight': {
-        const num = parseFloat(values[0]);
+        const numMatch = values[0].match(/-?\d+(?:\.\d+)?/);
+        const num = numMatch ? parseFloat(numMatch[0]) : NaN;
         if (!Number.isNaN(num)) {
           const isWeight = rule.target === 'dimension_weight';
           dimensions.push({
@@ -308,6 +326,10 @@ export function mapRecordToLinkedArt(
         });
         break;
       }
+      case 'production_place_coords': {
+        productionPlaceCoords = normalizeSpatialCoords(values[0]);
+        break;
+      }
       case 'production_technique': {
         for (const v of values) {
           techniques.push({
@@ -391,6 +413,10 @@ export function mapRecordToLinkedArt(
         };
         break;
       }
+      case 'current_location_coords': {
+        currentLocationCoords = normalizeSpatialCoords(values[0]);
+        break;
+      }
       case 'current_permanent_location': {
         const v = values[0];
         currentPermanentLocation = {
@@ -465,7 +491,22 @@ export function mapRecordToLinkedArt(
       }
       case 'acquisition_method': {
         for (const v of values) {
+          const autoAat = ACQUISITION_METHOD_AAT[v.trim().toLowerCase()];
           acquisitionMethods.push({
+            ...(isValidHttpUri(v) ? { id: v } : autoAat ? { id: autoAat } : {}),
+            type: 'Type',
+            _label: v,
+          });
+        }
+        break;
+      }
+      case 'acquisition_place_coords': {
+        acquisitionPlaceCoords = normalizeSpatialCoords(values[0]);
+        break;
+      }
+      case 'move_type': {
+        for (const v of values) {
+          moveTypes.push({
             ...(isValidHttpUri(v) ? { id: v } : {}),
             type: 'Type',
             _label: v,
@@ -473,10 +514,114 @@ export function mapRecordToLinkedArt(
         }
         break;
       }
+      case 'custody_type': {
+        for (const v of values) {
+          custodyTypes.push({
+            ...(isValidHttpUri(v) ? { id: v } : {}),
+            type: 'Type',
+            _label: v,
+          });
+        }
+        break;
+      }
+      case 'encounter_place_coords': {
+        encounterPlaceCoords = normalizeSpatialCoords(values[0]);
+        break;
+      }
       case 'acquisition_date': {
         const rawDate = values[0];
         const parsed = parseMuseumDate(rawDate);
         acquisitionTimespan = {
+          type: 'TimeSpan',
+          identified_by: [{ type: 'Name', content: rawDate }],
+          ...(parsed.begin_of_the_begin ? { begin_of_the_begin: parsed.begin_of_the_begin } : {}),
+          ...(parsed.end_of_the_end ? { end_of_the_end: parsed.end_of_the_end } : {}),
+        };
+        break;
+      }
+      case 'acquisition_place': {
+        values.forEach((v, idx) => {
+          acquisitionPlaces.push({
+            id: resolveEntityUri(v, idx, idValues, '{baseUri}/place/{slug}', config, rule),
+            type: 'Place',
+            _label: v,
+          });
+        });
+        break;
+      }
+      case 'move_from': {
+        const v = values[0];
+        moveFrom = {
+          id: resolveEntityUri(v, 0, idValues, '{baseUri}/place/{slug}', config, rule),
+          type: 'Place',
+          _label: v,
+        };
+        break;
+      }
+      case 'move_to': {
+        const v = values[0];
+        moveTo = {
+          id: resolveEntityUri(v, 0, idValues, '{baseUri}/place/{slug}', config, rule),
+          type: 'Place',
+          _label: v,
+        };
+        break;
+      }
+      case 'move_actor': {
+        values.forEach((v, idx) => {
+          moveActors.push({
+            id: resolveEntityUri(v, idx, idValues, '{baseUri}/agent/{slug}', config, rule),
+            type: 'Group',
+            _label: v,
+          });
+        });
+        break;
+      }
+      case 'move_date': {
+        const rawDate = values[0];
+        const parsed = parseMuseumDate(rawDate);
+        moveTimespan = {
+          type: 'TimeSpan',
+          identified_by: [{ type: 'Name', content: rawDate }],
+          ...(parsed.begin_of_the_begin ? { begin_of_the_begin: parsed.begin_of_the_begin } : {}),
+          ...(parsed.end_of_the_end ? { end_of_the_end: parsed.end_of_the_end } : {}),
+        };
+        break;
+      }
+      case 'custody_from': {
+        values.forEach((v, idx) => {
+          custodyFrom.push({
+            id: resolveEntityUri(v, idx, idValues, '{baseUri}/agent/{slug}', config, rule),
+            type: 'Group',
+            _label: v,
+          });
+        });
+        break;
+      }
+      case 'custody_to': {
+        values.forEach((v, idx) => {
+          custodyTo.push({
+            id: resolveEntityUri(v, idx, idValues, '{baseUri}/agent/{slug}', config, rule),
+            type: 'Group',
+            _label: v,
+          });
+        });
+        break;
+      }
+      case 'custody_place': {
+        values.forEach((v, idx) => {
+          custodyPlaces.push({
+            id: resolveEntityUri(v, idx, idValues, '{baseUri}/place/{slug}', config, rule),
+            type: 'Place',
+            _label: v,
+          });
+        });
+        break;
+      }
+      case 'custody_date': {
+        const rawDate = values[0];
+        const parsed = parseMuseumDate(rawDate);
+        custodyTimespan = {
           type: 'TimeSpan',
           identified_by: [{ type: 'Name', content: rawDate }],
           ...(parsed.begin_of_the_begin ? { begin_of_the_begin: parsed.begin_of_the_begin } : {}),
@@ -643,6 +788,23 @@ export function mapRecordToLinkedArt(
 
   if (referredToBy.length > 0) doc.referred_to_by = referredToBy;
 
+  if (productionPlaceCoords) {
+    if (tookPlaceAt.length > 0) tookPlaceAt[0].defined_by = productionPlaceCoords;
+    else tookPlaceAt.push({ type: 'Place', _label: 'Production Place', defined_by: productionPlaceCoords });
+  }
+  if (currentLocationCoords) {
+    if (currentLocation) currentLocation.defined_by = currentLocationCoords;
+    else currentLocation = { type: 'Place', _label: 'Current Location', defined_by: currentLocationCoords };
+  }
+  if (acquisitionPlaceCoords) {
+    if (acquisitionPlaces.length > 0) acquisitionPlaces[0].defined_by = acquisitionPlaceCoords;
+    else acquisitionPlaces.push({ type: 'Place', _label: 'Acquisition Place', defined_by: acquisitionPlaceCoords });
+  }
+  if (encounterPlaceCoords) {
+    if (encounterPlaces.length > 0) encounterPlaces[0].defined_by = encounterPlaceCoords;
+    else encounterPlaces.push({ type: 'Place', _label: 'Findspot', defined_by: encounterPlaceCoords });
+  }
+
   if (
     carriedOutBy.length > 0 ||
     tookPlaceAt.length > 0 ||
@@ -672,6 +834,7 @@ export function mapRecordToLinkedArt(
     acquisitionSources.length > 0 ||
     acquisitionRecipients.length > 0 ||
     acquisitionMethods.length > 0 ||
+    acquisitionPlaces.length > 0 ||
     acquisitionTimespan
   ) {
     const acq: LinkedArtAcquisition = {
@@ -679,9 +842,40 @@ export function mapRecordToLinkedArt(
       ...(acquisitionMethods.length > 0 ? { classified_as: acquisitionMethods } : {}),
       ...(acquisitionSources.length > 0 ? { transferred_title_from: acquisitionSources } : {}),
       ...(acquisitionRecipients.length > 0 ? { transferred_title_to: acquisitionRecipients } : {}),
+      ...(acquisitionPlaces.length > 0 ? { took_place_at: acquisitionPlaces } : {}),
       ...(acquisitionTimespan ? { timespan: acquisitionTimespan } : {}),
     };
     doc.changed_ownership_through = [acq];
+  }
+
+  if (
+    custodyFrom.length > 0 ||
+    custodyTo.length > 0 ||
+    custodyPlaces.length > 0 ||
+    custodyTypes.length > 0 ||
+    custodyTimespan
+  ) {
+    const toc: LinkedArtTransferOfCustody = {
+      type: 'TransferOfCustody',
+      ...(custodyTypes.length > 0 ? { classified_as: custodyTypes } : {}),
+      ...(custodyFrom.length > 0 ? { transferred_custody_from: custodyFrom } : {}),
+      ...(custodyTo.length > 0 ? { transferred_custody_to: custodyTo } : {}),
+      ...(custodyPlaces.length > 0 ? { took_place_at: custodyPlaces } : {}),
+      ...(custodyTimespan ? { timespan: custodyTimespan } : {}),
+    };
+    doc.changed_custody_through = [toc];
+  }
+
+  if (moveFrom || moveTo || moveActors.length > 0 || moveTypes.length > 0 || moveTimespan) {
+    const mv: LinkedArtMove = {
+      type: 'Move',
+      ...(moveTypes.length > 0 ? { classified_as: moveTypes } : {}),
+      ...(moveFrom ? { moved_from: moveFrom } : {}),
+      ...(moveTo ? { moved_to: moveTo } : {}),
+      ...(moveActors.length > 0 ? { carried_out_by: moveActors } : {}),
+      ...(moveTimespan ? { timespan: moveTimespan } : {}),
+    };
+    doc.moved_by = [mv];
   }
 
   if (encounterPlaces.length > 0 || encounterAgents.length > 0 || encounterTimespan) {
@@ -701,6 +895,35 @@ export function mapRecordToLinkedArt(
   warnings.push(...validationWarnings);
 
   return { document: doc, warnings };
+}
+
+const ACQUISITION_METHOD_AAT: Record<string, string> = {
+  purchase: 'https://vocab.getty.edu/aat/300077989',
+  gift: 'https://vocab.getty.edu/aat/300417637',
+  bequest: 'https://vocab.getty.edu/aat/300417638',
+  loan: 'https://vocab.getty.edu/aat/300417645',
+  excavation: 'https://vocab.getty.edu/aat/300053700',
+};
+
+/**
+ * Normalizes spatial coordinates for Linked Art `Place.defined_by`:
+ * - Passes through WKT (`POINT(...)`, `POLYGON(...)`) or GeoJSON (`{...}`) as-is.
+ * - Converts `"lat, lon"` pairs (e.g. `"51.5194, -0.1270"`) into WKT `"POINT(-0.1270 51.5194)"`.
+ */
+function normalizeSpatialCoords(raw: string): string {
+  const trimmed = raw.trim();
+  if (/^(POINT|LINESTRING|POLYGON|MULTIPOINT|MULTIPOLYGON)\s*\(/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+    return trimmed;
+  }
+  const latLon = trimmed.match(/^(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)$/);
+  if (latLon) {
+    const [, lat, lon] = latLon;
+    return `POINT(${lon} ${lat})`;
+  }
+  return trimmed;
 }
 
 function extractPairedIds(record: Record<string, unknown>, rule: FieldMappingRule): string[] {

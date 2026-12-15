@@ -203,4 +203,92 @@ describe('Linked Art Generator Engine', () => {
     );
     expect(ciimRes.warnings.filter((w) => w.severity === 'error')).toHaveLength(0);
   });
+
+  it('maps Acquisition, Move, and TransferOfCustody provenance events with ISO TimeSpans and locations', () => {
+    const { document, warnings } = mapRecordToLinkedArt(
+      {
+        id: 'prov-1',
+        title: 'Bronze Shield',
+        donor: 'Private Collection, London',
+        recipient: 'British Museum',
+        acq_date: '1924',
+        acq_place: 'London',
+        moved_from: 'Gallery 12',
+        moved_to: 'Gallery 50',
+        move_date: '2022-05-10',
+        custody_from: 'Department of Britain, Europe and Prehistory',
+        custody_to: 'Touring Exhibitions Unit',
+        custody_date: '2023',
+      },
+      {
+        schemaVersion: '1.0',
+        name: 'Provenance Test',
+        baseUri: 'https://museum.example.org',
+        idTemplate: '{baseUri}/object/{id}',
+        entityType: 'HumanMadeObject',
+        rules: [
+          { id: '1', target: 'id', sourcePaths: ['id'], transforms: [] },
+          { id: '2', target: '_label', sourcePaths: ['title'], transforms: [] },
+          { id: '3', target: 'acquisition_source', sourcePaths: ['donor'], transforms: [] },
+          { id: '4', target: 'acquisition_recipient', sourcePaths: ['recipient'], transforms: [] },
+          { id: '5', target: 'acquisition_date', sourcePaths: ['acq_date'], transforms: [] },
+          { id: '6', target: 'acquisition_place', sourcePaths: ['acq_place'], transforms: [] },
+          { id: '7', target: 'move_from', sourcePaths: ['moved_from'], transforms: [] },
+          { id: '8', target: 'move_to', sourcePaths: ['moved_to'], transforms: [] },
+          { id: '9', target: 'move_date', sourcePaths: ['move_date'], transforms: [] },
+          { id: '10', target: 'custody_from', sourcePaths: ['custody_from'], transforms: [] },
+          { id: '11', target: 'custody_to', sourcePaths: ['custody_to'], transforms: [] },
+          { id: '12', target: 'custody_date', sourcePaths: ['custody_date'], transforms: [] },
+        ],
+      },
+      0
+    );
+
+    expect(document.changed_ownership_through?.[0]?.took_place_at?.[0]?._label).toBe('London');
+    expect(document.changed_ownership_through?.[0]?.timespan?.begin_of_the_begin).toBe('1924-01-01T00:00:00Z');
+    expect(document.moved_by?.[0]?.moved_from?._label).toBe('Gallery 12');
+    expect(document.moved_by?.[0]?.moved_to?._label).toBe('Gallery 50');
+    expect(document.moved_by?.[0]?.timespan?.begin_of_the_begin).toBe('2022-05-10T00:00:00Z');
+    expect(document.changed_custody_through?.[0]?.transferred_custody_from?.[0]?._label).toBe(
+      'Department of Britain, Europe and Prehistory'
+    );
+    expect(document.changed_custody_through?.[0]?.timespan?.begin_of_the_begin).toBe('2023-01-01T00:00:00Z');
+    expect(warnings.filter((w) => w.severity === 'error')).toHaveLength(0);
+  });
+
+  it('maps WKT/GeoJSON Place.defined_by coordinates, numeric dimensions, and classified acquisition methods', () => {
+    const { document, warnings } = mapRecordToLinkedArt(
+      {
+        id: 'geo-1',
+        title: 'Rosetta Stone',
+        place: 'Rashid, Egypt',
+        coords: '31.4044, 30.4164',
+        height: '112.3 cm',
+        acq_method: 'Gift',
+      },
+      {
+        schemaVersion: '1.0',
+        name: 'Geo & Dimensions Test',
+        baseUri: 'https://museum.example.org',
+        idTemplate: '{baseUri}/object/{id}',
+        entityType: 'HumanMadeObject',
+        rules: [
+          { id: '1', target: 'id', sourcePaths: ['id'], transforms: [] },
+          { id: '2', target: '_label', sourcePaths: ['title'], transforms: [] },
+          { id: '3', target: 'production_place', sourcePaths: ['place'], transforms: [] },
+          { id: '4', target: 'production_place_coords', sourcePaths: ['coords'], transforms: [] },
+          { id: '5', target: 'dimension_height', sourcePaths: ['height'], transforms: [] },
+          { id: '6', target: 'acquisition_method', sourcePaths: ['acq_method'], transforms: [] },
+        ],
+      },
+      0
+    );
+
+    expect(document.produced_by?.took_place_at?.[0]?.defined_by).toBe('POINT(30.4164 31.4044)');
+    expect(document.dimension?.[0]?.value).toBe(112.3);
+    expect(document.changed_ownership_through?.[0]?.classified_as?.[0]?.id).toBe(
+      'https://vocab.getty.edu/aat/300417637'
+    );
+    expect(warnings.filter((w) => w.severity === 'error')).toHaveLength(0);
+  });
 });
