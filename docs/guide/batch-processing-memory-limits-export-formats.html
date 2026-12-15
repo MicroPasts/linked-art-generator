@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Batch Processing, Memory Limits &amp; Export Formats · MicroPasts Linked Art Generator Docs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <img src="../micropasts-logo.jpg" alt="MicroPasts" style="height:28px;width:28px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,0.25);" />
+        <span class="brand-badge">MicroPasts</span>
+        <span>Linked Art Generator · Docs</span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html">Open App &rarr;</a>
+        <a href="https://github.com/MicroPasts" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <input id="doc-search" class="search-input" type="search" placeholder="Search documentation..." aria-label="Search documentation" />
+        <ul id="doc-search-results" class="search-results"></ul>
+        <nav><ul class="nav-list"><li><a href="./index.html" class="">Overview</a></li>
+<li><a href="./features.html" class="">Features</a></li>
+<li><a href="./quick-start.html" class="">Quick Start</a></li>
+<li><a href="./architecture-project-structure.html" class="">Architecture &amp; Project Structure</a></li>
+<li><a href="./supported-source-formats-ingestion.html" class="">Supported Source Formats &amp; Ingestion</a></li>
+<li><a href="./linked-art-v1-0-target-model-reference.html" class="">Linked Art v1.0 Target Model Reference</a></li>
+<li><a href="./portable-mapping-files-linkedart-mapping-json.html" class="">Portable Mapping Files (`*.linkedart-mapping.json`)</a></li>
+<li><a href="./transforms-museum-date-parsing.html" class="">Transforms &amp; Museum Date Parsing</a></li>
+<li><a href="./batch-processing-memory-limits-export-formats.html" class="active">Batch Processing, Memory Limits &amp; Export Formats</a></li>
+<li><a href="./interactive-guided-tour.html" class="">Interactive Guided Tour</a></li>
+<li><a href="./extending-the-application.html" class="">Extending the Application</a></li>
+<li><a href="./deploying-to-github-pages.html" class="">Deploying to GitHub Pages</a></li></ul></nav>
+      </aside>
+      <main class="content">
+        <h1>Batch Processing, Memory Limits &amp; Export Formats</h1>
+<ul>
+<li><strong>In-Browser Execution:</strong> Runs in a dedicated Web Worker (<code>src/workers/batchWorker.ts</code>) so the UI stays responsive, with live progress and a <strong>Cancel</strong> button.</li>
+<li><strong>Recommended Browser File Size:</strong> Smoothly handles <strong>25–50 MB</strong> (~50,000–150,000 CSV rows) in-memory, with an upper practical ceiling around <strong>100–200 MB</strong> depending on browser RAM.</li>
+<li><strong>Export Formats:</strong></li>
+<li><strong>JSON Lines (<code>.jsonl</code>):</strong> Built in 500-record <code>Blob</code> chunks; best for large datasets.</li>
+<li><strong>JSON Array (<code>.json</code>):</strong> Pretty-printed JSON-LD array.</li>
+<li><strong>ZIP Bundle (<code>.zip</code>):</strong> Individual <code>.json</code> files per record (capped at 5,000 files to protect browser memory) plus a <code>validation-report.json</code> summary.</li>
+</ul>
+<h3 id="streaming-command-line-tool-for-huge-multi-gb-files">Streaming Command-Line Tool (For Huge Multi-GB Files)</h3>
+<p>Once you author and download a <code>*.linkedart-mapping.json</code> file in the web app, use the included streaming Node.js CLI (<code>cli/linked-art-cli.ts</code>) to process huge dumps (e.g., the full 326 MB <code>MetObjects.csv</code> or 126 MB CMA <code>data.csv</code>) with <strong>O(1) constant memory</strong>:</p>
+<pre><code class="lang-bash">npm run cli -- \
+  --input ./MetObjects.csv \
+  --mapping ./met-museum.linkedart-mapping.json \
+  --output ./met-linked-art.jsonl \
+  --report ./validation-report.json</code></pre>
+<p>Options:</p>
+<ul>
+<li><code>-i, --input &lt;path&gt;</code> — Input CSV, TSV, JSONL/NDJSON, or JSON file</li>
+<li><code>-m, --mapping &lt;path&gt;</code> — Portable <code>*.linkedart-mapping.json</code> exported from the web app</li>
+<li><code>-o, --output &lt;path&gt;</code> — Output <code>.jsonl</code> (streamed line-by-line) or <code>.json</code> array</li>
+<li><code>-r, --report &lt;path&gt;</code> — Optional validation summary JSON</li>
+<li><code>-l, --limit &lt;n&gt;</code> — Optional record limit for quick smoke tests</li>
+</ul>
+<hr />
+<nav class="pager">
+    <span><a href="./transforms-museum-date-parsing.html">&larr; Transforms &amp; Museum Date Parsing</a></span>
+    <span><a href="./interactive-guided-tour.html">Interactive Guided Tour &rarr;</a></span>
+  </nav>
+      </main>
+    </div>
+    <footer>
+      <strong>MicroPasts</strong> · Linked Art Generator Documentation — generated automatically from <code>README.md</code>.
+    </footer>
+    <script src="./docs.js"></script>
+  </body>
+</html>

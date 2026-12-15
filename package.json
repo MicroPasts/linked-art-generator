@@ -1,0 +1,36 @@
+{
+  "name": "linked-art-generator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "browserslist": ["defaults"],
+  "description": "Static client-side web application to ingest museum collection data, map to Linked Art JSON-LD, save reusable mappings, and export batch JSON-LD dumps.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build && node scripts/build-docs-pages.mjs",
+    "build:docs": "node scripts/build-docs-pages.mjs",
+    "cli": "node cli/linked-art-cli.ts",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "driver.js": "^1.4.0",
+    "jszip": "^3.10.1",
+    "lucide-react": "^1.91.0",
+    "papaparse": "^5.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/papaparse": "^5.3.15",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}

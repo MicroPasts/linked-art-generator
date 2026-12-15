@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supported Source Formats &amp; Ingestion · MicroPasts Linked Art Generator Docs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <img src="../micropasts-logo.jpg" alt="MicroPasts" style="height:28px;width:28px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,0.25);" />
+        <span class="brand-badge">MicroPasts</span>
+        <span>Linked Art Generator · Docs</span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html">Open App &rarr;</a>
+        <a href="https://github.com/MicroPasts" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <input id="doc-search" class="search-input" type="search" placeholder="Search documentation..." aria-label="Search documentation" />
+        <ul id="doc-search-results" class="search-results"></ul>
+        <nav><ul class="nav-list"><li><a href="./index.html" class="">Overview</a></li>
+<li><a href="./features.html" class="">Features</a></li>
+<li><a href="./quick-start.html" class="">Quick Start</a></li>
+<li><a href="./architecture-project-structure.html" class="">Architecture &amp; Project Structure</a></li>
+<li><a href="./supported-source-formats-ingestion.html" class="active">Supported Source Formats &amp; Ingestion</a></li>
+<li><a href="./linked-art-v1-0-target-model-reference.html" class="">Linked Art v1.0 Target Model Reference</a></li>
+<li><a href="./portable-mapping-files-linkedart-mapping-json.html" class="">Portable Mapping Files (`*.linkedart-mapping.json`)</a></li>
+<li><a href="./transforms-museum-date-parsing.html" class="">Transforms &amp; Museum Date Parsing</a></li>
+<li><a href="./batch-processing-memory-limits-export-formats.html" class="">Batch Processing, Memory Limits &amp; Export Formats</a></li>
+<li><a href="./interactive-guided-tour.html" class="">Interactive Guided Tour</a></li>
+<li><a href="./extending-the-application.html" class="">Extending the Application</a></li>
+<li><a href="./deploying-to-github-pages.html" class="">Deploying to GitHub Pages</a></li></ul></nav>
+      </aside>
+      <main class="content">
+        <h1>Supported Source Formats &amp; Ingestion</h1>
+<div class="table-wrap"><table><thead><tr>
+<th>Format</th>
+<th>Adapter</th>
+<th>Notes</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>CSV / TSV</strong></td>
+<td><code>csvAdapter.ts</code></td>
+<td>Auto-detects <code>,</code>, <code>\t</code>, <code>;</code>, `\</td>
+<td>` delimiters and headers via PapaParse.</td>
+</tr>
+<tr>
+<td><strong>JSON / JSONL</strong></td>
+<td><code>jsonAdapter.ts</code></td>
+<td>Supports flat/nested objects, arrays, root path extraction (<code>data.items</code>), and <code>.jsonl</code>/<code>.ndjson</code>.</td>
+</tr>
+<tr>
+<td><strong>XML (LIDO, MODS, EAD)</strong></td>
+<td><code>xmlAdapter.ts</code></td>
+<td>Uses browser <code>DOMParser</code>; auto-detects repeating item nodes (<code>lido:lido</code>, <code>mods</code>, <code>record</code>, etc.) and extracts <code>@attribute</code> values.</td>
+</tr>
+<tr>
+<td><strong>IIIF Manifests (v2 &amp; v3)</strong></td>
+<td><code>iiifAdapter.ts</code></td>
+<td>Auto-detected on JSON upload; extracts language maps, flattens <code>metadata.&lt;Label&gt;</code>, and captures <code>manifest_url</code> &amp; <code>image_services</code>.</td>
+</tr>
+<tr>
+<td><strong>Schema-Only</strong></td>
+<td><code>schemaAdapter.ts</code></td>
+<td>Accepts JSON Schema or field catalog JSON/CSV to author mappings offline before live data is available.</td>
+</tr>
+<tr>
+<td><strong>REST API (<code>fetch</code>)</strong></td>
+<td><code>apiAdapter.ts</code></td>
+<td>Supports <code>none</code>, <code>page</code>, <code>offset</code>, and <code>cursor</code> pagination, request delay throttling, and session-only Bearer/API key headers. Includes clear browser CORS error guidance.</td>
+</tr>
+</tbody></table></div>
+<hr />
+<nav class="pager">
+    <span><a href="./architecture-project-structure.html">&larr; Architecture &amp; Project Structure</a></span>
+    <span><a href="./linked-art-v1-0-target-model-reference.html">Linked Art v1.0 Target Model Reference &rarr;</a></span>
+  </nav>
+      </main>
+    </div>
+    <footer>
+      <strong>MicroPasts</strong> · Linked Art Generator Documentation — generated automatically from <code>README.md</code>.
+    </footer>
+    <script src="./docs.js"></script>
+  </body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Features · MicroPasts Linked Art Generator Docs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <img src="../micropasts-logo.jpg" alt="MicroPasts" style="height:28px;width:28px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,0.25);" />
+        <span class="brand-badge">MicroPasts</span>
+        <span>Linked Art Generator · Docs</span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html">Open App &rarr;</a>
+        <a href="https://github.com/MicroPasts" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <input id="doc-search" class="search-input" type="search" placeholder="Search documentation..." aria-label="Search documentation" />
+        <ul id="doc-search-results" class="search-results"></ul>
+        <nav><ul class="nav-list"><li><a href="./index.html" class="">Overview</a></li>
+<li><a href="./features.html" class="active">Features</a></li>
+<li><a href="./quick-start.html" class="">Quick Start</a></li>
+<li><a href="./architecture-project-structure.html" class="">Architecture &amp; Project Structure</a></li>
+<li><a href="./supported-source-formats-ingestion.html" class="">Supported Source Formats &amp; Ingestion</a></li>
+<li><a href="./linked-art-v1-0-target-model-reference.html" class="">Linked Art v1.0 Target Model Reference</a></li>
+<li><a href="./portable-mapping-files-linkedart-mapping-json.html" class="">Portable Mapping Files (`*.linkedart-mapping.json`)</a></li>
+<li><a href="./transforms-museum-date-parsing.html" class="">Transforms &amp; Museum Date Parsing</a></li>
+<li><a href="./batch-processing-memory-limits-export-formats.html" class="">Batch Processing, Memory Limits &amp; Export Formats</a></li>
+<li><a href="./interactive-guided-tour.html" class="">Interactive Guided Tour</a></li>
+<li><a href="./extending-the-application.html" class="">Extending the Application</a></li>
+<li><a href="./deploying-to-github-pages.html" class="">Deploying to GitHub Pages</a></li></ul></nav>
+      </aside>
+      <main class="content">
+        <h1>Features</h1>
+<ul>
+<li><strong>Heterogeneous Source Ingestion:</strong> CSV / TSV (PapaParse), JSON / JSONL (dot &amp; bracket path extraction), LIDO / MODS / EAD / custom XML (<code>DOMParser</code>), <strong>IIIF Presentation API v2 &amp; v3 Manifests</strong>, offline Schema-only definitions (JSON Schema &amp; field catalogs), and client-side REST API fetching.</li>
+<li><strong>Full Linked Art v1.0 Coverage:</strong> 10 configurable entity types (<code>HumanMadeObject</code>, <code>Person</code>, <code>Group</code>, <code>Place</code>, <code>Activity</code>, <code>Set</code>, <code>LinguisticObject</code>, <code>VisualItem</code>, <code>DigitalObject</code>, <code>Type</code>) and <strong>52 target patterns</strong> across 7 domain groups (Identity, Classification &amp; Physical, Statements, Production &amp; Lifecycle, Location &amp; Custody, Events &amp; Provenance, IIIF &amp; Digital).</li>
+<li><strong>Live Preview &amp; Validation:</strong> Full-width live JSON-LD preview per record with row-level error and warning checks (<code>@context</code>, <code>id</code> URI, <code>type</code>, <code>_label</code>, ISO dates, media URIs, required fields, unresolvable paths).</li>
+<li><strong>Portable Mapping Configs:</strong> Save, version-control, and reload <code>*.linkedart-mapping.json</code> files with automatic secret/token stripping.</li>
+<li><strong>Serverless Batch Processing:</strong> Off-main-thread Web Worker transformation with live progress, cancellation, and downloads in <strong>JSON Lines (<code>.jsonl</code>)</strong>, <strong>JSON Array (<code>.json</code>)</strong>, and <strong>ZIP Bundle (<code>.zip</code>)</strong> with <code>validation-report.json</code>.</li>
+<li><strong>1-Click Sample Presets &amp; Guided Tour:</strong> Built-in museum CSV, Nested JSON, LIDO XML, IIIF v3 Manifest, Schema-only template, live Art Institute of Chicago API preset, and an interactive <code>driver.js</code> walkthrough.</li>
+</ul>
+<hr />
+<nav class="pager">
+    <span><a href="./index.html">&larr; Overview</a></span>
+    <span><a href="./quick-start.html">Quick Start &rarr;</a></span>
+  </nav>
+      </main>
+    </div>
+    <footer>
+      <strong>MicroPasts</strong> · Linked Art Generator Documentation — generated automatically from <code>README.md</code>.
+    </footer>
+    <script src="./docs.js"></script>
+  </body>
+</html>

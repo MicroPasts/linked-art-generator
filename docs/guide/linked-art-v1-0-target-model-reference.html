@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Linked Art v1.0 Target Model Reference · MicroPasts Linked Art Generator Docs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <img src="../micropasts-logo.jpg" alt="MicroPasts" style="height:28px;width:28px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,0.25);" />
+        <span class="brand-badge">MicroPasts</span>
+        <span>Linked Art Generator · Docs</span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html">Open App &rarr;</a>
+        <a href="https://github.com/MicroPasts" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <input id="doc-search" class="search-input" type="search" placeholder="Search documentation..." aria-label="Search documentation" />
+        <ul id="doc-search-results" class="search-results"></ul>
+        <nav><ul class="nav-list"><li><a href="./index.html" class="">Overview</a></li>
+<li><a href="./features.html" class="">Features</a></li>
+<li><a href="./quick-start.html" class="">Quick Start</a></li>
+<li><a href="./architecture-project-structure.html" class="">Architecture &amp; Project Structure</a></li>
+<li><a href="./supported-source-formats-ingestion.html" class="">Supported Source Formats &amp; Ingestion</a></li>
+<li><a href="./linked-art-v1-0-target-model-reference.html" class="active">Linked Art v1.0 Target Model Reference</a></li>
+<li><a href="./portable-mapping-files-linkedart-mapping-json.html" class="">Portable Mapping Files (`*.linkedart-mapping.json`)</a></li>
+<li><a href="./transforms-museum-date-parsing.html" class="">Transforms &amp; Museum Date Parsing</a></li>
+<li><a href="./batch-processing-memory-limits-export-formats.html" class="">Batch Processing, Memory Limits &amp; Export Formats</a></li>
+<li><a href="./interactive-guided-tour.html" class="">Interactive Guided Tour</a></li>
+<li><a href="./extending-the-application.html" class="">Extending the Application</a></li>
+<li><a href="./deploying-to-github-pages.html" class="">Deploying to GitHub Pages</a></li></ul></nav>
+      </aside>
+      <main class="content">
+        <h1>Linked Art v1.0 Target Model Reference</h1>
+<p>Every mapped record outputs <code>@context: &quot;https://linked.art/ns/v1/linked-art.json&quot;</code> and supports selecting any Linked Art entity <code>type</code> (<code>HumanMadeObject</code>, <code>Person</code>, <code>Group</code>, <code>Place</code>, <code>Activity</code>, <code>Set</code>, <code>LinguisticObject</code>, <code>VisualItem</code>, <code>DigitalObject</code>, <code>Type</code>).</p>
+<h3 id="target-pattern-groups-52-patterns">Target Pattern Groups (52 Patterns)</h3>
+<ol>
+<li><strong>Identity &amp; Core:</strong> <code>id</code>, <code>_label</code>, <code>title</code> (AAT 300404670), <code>alternate_title</code> (AAT 300404672), <code>accession_number</code> (AAT 300312355), <code>other_identifier</code> (AAT 300404626), <code>equivalent</code> (external authority URIs).</li>
+<li><strong>Classification, Physical &amp; Content:</strong> <code>classification</code> (<code>classified_as</code>), <code>material</code> (<code>made_of</code>), structured <code>dimension</code> (<code>dimension_height</code>, <code>dimension_width</code>, <code>dimension_depth</code> in cm; <code>dimension_weight</code> in kg), <code>number_of_parts</code>, <code>part_of</code>, <code>carries</code>, <code>shows</code>, <code>depicts</code> (<code>shows</code> → <code>VisualItem</code> → <code>represents</code>).</li>
+<li><strong>Statements (<code>referred_to_by</code> → <code>LinguisticObject</code>):</strong> <code>dimension_statement</code>, <code>materials_statement</code>, <code>credit_line</code>, <code>description</code>, <code>inscription</code>, <code>mark_statement</code>, <code>condition_statement</code>, <code>provenance</code>, <code>bibliography</code>, <code>rights_statement</code>.</li>
+<li><strong>Production &amp; Lifecycle:</strong> <code>producer_person</code>, <code>producer_group</code>, <code>production_date</code>, <code>production_place</code>, <code>production_technique</code>, <code>production_influenced_by</code>, <code>destroyed_date</code>.</li>
+<li><strong>Location, Custody &amp; Rights:</strong> <code>current_owner</code>, <code>current_keeper</code>, <code>current_location</code>, <code>current_permanent_location</code>, <code>subject_to_right</code>.</li>
+<li><strong>Events, Provenance &amp; Sets:</strong> <code>member_of</code> (<code>Set</code>), <code>exhibition_name</code> (<code>Set</code>, AAT 300054766), <code>acquisition_source</code>, <code>acquisition_recipient</code>, <code>acquisition_date</code>, <code>acquisition_method</code> (<code>changed_ownership_through</code>), <code>encounter_place</code>, <code>encounter_date</code>, <code>encounter_agent</code> (<code>encountered_by</code>).</li>
+<li><strong>IIIF, Digital &amp; Web:</strong> <code>representation_image</code>, <code>iiif_manifest</code> (<code>subject_of</code> → <code>DigitalObject</code> conforming to IIIF Presentation API), <code>iiif_image_service</code> (<code>representation</code> → <code>digitally_shown_by</code> conforming to IIIF Image API), <code>homepage</code> (<code>subject_of</code> Web Page, AAT 300264578).</li>
+</ol>
+<hr />
+<nav class="pager">
+    <span><a href="./supported-source-formats-ingestion.html">&larr; Supported Source Formats &amp; Ingestion</a></span>
+    <span><a href="./portable-mapping-files-linkedart-mapping-json.html">Portable Mapping Files (`*.linkedart-mapping.json`) &rarr;</a></span>
+  </nav>
+      </main>
+    </div>
+    <footer>
+      <strong>MicroPasts</strong> · Linked Art Generator Documentation — generated automatically from <code>README.md</code>.
+    </footer>
+    <script src="./docs.js"></script>
+  </body>
+</html>

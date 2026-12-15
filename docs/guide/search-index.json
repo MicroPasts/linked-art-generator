@@ -1,0 +1,57 @@
+[
+  {
+    "title": "Features",
+    "filename": "features.html",
+    "searchText": "- Heterogeneous Source Ingestion: CSV / TSV PapaParse , JSON / JSONL dot & bracket path extraction , LIDO / MODS / EAD / custom XML DOMParser , IIIF Presentation API v2 & v3 Manifests , offline Schema-only definitions JSON Schema & field catalogs , and client-side REST API fetching. - Full Linked Art v1.0 Coverage: 10 configurable entity types HumanMadeObject , Person , Group , Place , Activity , Set , LinguisticObject , VisualItem , DigitalObject , Type and 52 target patterns across 7 domain groups Identity, Classification & Physical, Statements, Production & Lifecycle, Location & Custody, Events & Provenance, IIIF & Digital . - Live Preview & Validation: Full-width live JSON-LD preview per record with row-level error and warning checks @context , id URI, type , _label , ISO dates, media "
+  },
+  {
+    "title": "Quick Start",
+    "filename": "quick-start.html",
+    "searchText": "Prerequisites - Node.js 18+ and npm 9+ Local Development Open the local URL printed by Vite default http://localhost:5173 . Run Unit Tests Production Build GitHub Pages /docs This runs TypeScript type-checking tsc -b and builds the static bundle into /docs with relative asset paths base: './' . ---"
+  },
+  {
+    "title": "Architecture & Project Structure",
+    "filename": "architecture-project-structure.html",
+    "searchText": "---"
+  },
+  {
+    "title": "Supported Source Formats & Ingestion",
+    "filename": "supported-source-formats-ingestion.html",
+    "searchText": "Format Adapter Notes --- --- --- CSV / TSV csvAdapter.ts Auto-detects , , \\t , ; , \\ delimiters and headers via PapaParse. JSON / JSONL jsonAdapter.ts Supports flat/nested objects, arrays, root path extraction data.items , and .jsonl / .ndjson . XML LIDO, MODS, EAD xmlAdapter.ts Uses browser DOMParser ; auto-detects repeating item nodes lido:lido , mods , record , etc. and extracts @attribute values. IIIF Manifests v2 & v3 iiifAdapter.ts Auto-detected on JSON upload; extracts language maps, flattens metadata.<Label> , and captures manifest_url & image_services . Schema-Only schemaAdapter.ts Accepts JSON Schema or field catalog JSON/CSV to author mappings offline before live data is available. REST API fetch apiAdapter.ts Supports none , page , offset , and cursor pagination, request delay "
+  },
+  {
+    "title": "Linked Art v1.0 Target Model Reference",
+    "filename": "linked-art-v1-0-target-model-reference.html",
+    "searchText": "Every mapped record outputs @context: \"https://linked.art/ns/v1/linked-art.json\" and supports selecting any Linked Art entity type HumanMadeObject , Person , Group , Place , Activity , Set , LinguisticObject , VisualItem , DigitalObject , Type . Target Pattern Groups 52 Patterns 1. Identity & Core: id , _label , title AAT 300404670 , alternate_title AAT 300404672 , accession_number AAT 300312355 , other_identifier AAT 300404626 , equivalent external authority URIs . 2. Classification, Physical & Content: classification classified_as , material made_of , structured dimension dimension_height , dimension_width , dimension_depth in cm; dimension_weight in kg , number_of_parts , part_of , carries , shows , depicts shows → VisualItem → represents . 3. Statements referred_to_by → LinguisticObjec"
+  },
+  {
+    "title": "Portable Mapping Files (`*.linkedart-mapping.json`)",
+    "filename": "portable-mapping-files-linkedart-mapping-json.html",
+    "searchText": "Mapping configurations can be downloaded and committed to Git for team reuse. When exported via serializeMappingConfig : - All Bearer tokens and API keys held only in browser memory are excluded. - Any query parameter whose key matches /key token secret auth password sig/i is replaced with <YOUR_SECRET_HERE> . - Non-secret connection metadata endpoint URL, root path, pagination strategy is preserved with an authPlaceholder note. ---"
+  },
+  {
+    "title": "Transforms & Museum Date Parsing",
+    "filename": "transforms-museum-date-parsing.html",
+    "searchText": "Path Syntax - Dot notation: record.title , metadata.Current Location - Indexed arrays: creators 0 .name - Wildcard array iteration: creators .name - Multiple source paths combined: comma-separated paths in a rule's source input. Date Parsing parseMuseumDate Automatically extracts ISO 8601 begin_of_the_begin and end_of_the_end bounds for TimeSpan from common museum date expressions: - Exact ISO dates: 1889-06-15 - Single years & circa: 1621 , ca. 1780 , circa 1500 - Year ranges: 1879-1880 , 1650–1675 , 1650/1675 - Decades: 1940s - Centuries: 12th century , 19th century ---"
+  },
+  {
+    "title": "Batch Processing, Memory Limits & Export Formats",
+    "filename": "batch-processing-memory-limits-export-formats.html",
+    "searchText": "- In-Browser Execution: Runs in a dedicated Web Worker src/workers/batchWorker.ts so the UI stays responsive, with live progress and a Cancel button. - Recommended Browser File Size: Smoothly handles 25–50 MB ~50,000–150,000 CSV rows in-memory, with an upper practical ceiling around 100–200 MB depending on browser RAM. - Export Formats: - JSON Lines .jsonl : Built in 500-record Blob chunks; best for large datasets. - JSON Array .json : Pretty-printed JSON-LD array. - ZIP Bundle .zip : Individual .json files per record capped at 5,000 files to protect browser memory plus a validation-report.json summary. Streaming Command-Line Tool For Huge Multi-GB Files Once you author and download a .linkedart-mapping.json file in the web app, use the included streaming Node.js CLI cli/linked-art-cli.ts "
+  },
+  {
+    "title": "Interactive Guided Tour",
+    "filename": "interactive-guided-tour.html",
+    "searchText": "Click Take a Tour in the top navigation bar at any time to launch an interactive driver.js walkthrough covering source ingestion, 1-click sample presets, field mapping, live JSON-LD preview, and Web Worker batch export. ---"
+  },
+  {
+    "title": "Extending the Application",
+    "filename": "extending-the-application.html",
+    "searchText": "- Add a new Linked Art target pattern: Add the pattern ID and metadata to TARGET_PATTERNS in src/engine/types.ts , then handle its case in src/engine/mapper.ts . - Add a new source adapter: Create a parser returning ParsedDataset { records, fields } in src/adapters/ and register it in src/components/SourcePanel.tsx . - Add a new sample preset: Append a SamplePreset entry in src/samples/presets.ts . ---"
+  },
+  {
+    "title": "Deploying to GitHub Pages",
+    "filename": "deploying-to-github-pages.html",
+    "searchText": "1. Run npm run build to generate the static bundle in /docs . 2. Commit and push your repository including /docs to GitHub. 3. In GitHub, open Settings → Pages . 4. Under Build and deployment → Source , select Deploy from a branch . 5. Choose your branch e.g., main and set the folder to /docs , then click Save ."
+  }
+]

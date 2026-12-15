@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Overview · MicroPasts Linked Art Generator Docs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <img src="../micropasts-logo.jpg" alt="MicroPasts" style="height:28px;width:28px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,0.25);" />
+        <span class="brand-badge">MicroPasts</span>
+        <span>Linked Art Generator · Docs</span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html">Open App &rarr;</a>
+        <a href="https://github.com/MicroPasts" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <input id="doc-search" class="search-input" type="search" placeholder="Search documentation..." aria-label="Search documentation" />
+        <ul id="doc-search-results" class="search-results"></ul>
+        <nav><ul class="nav-list"><li><a href="./index.html" class="active">Overview</a></li>
+<li><a href="./features.html" class="">Features</a></li>
+<li><a href="./quick-start.html" class="">Quick Start</a></li>
+<li><a href="./architecture-project-structure.html" class="">Architecture &amp; Project Structure</a></li>
+<li><a href="./supported-source-formats-ingestion.html" class="">Supported Source Formats &amp; Ingestion</a></li>
+<li><a href="./linked-art-v1-0-target-model-reference.html" class="">Linked Art v1.0 Target Model Reference</a></li>
+<li><a href="./portable-mapping-files-linkedart-mapping-json.html" class="">Portable Mapping Files (`*.linkedart-mapping.json`)</a></li>
+<li><a href="./transforms-museum-date-parsing.html" class="">Transforms &amp; Museum Date Parsing</a></li>
+<li><a href="./batch-processing-memory-limits-export-formats.html" class="">Batch Processing, Memory Limits &amp; Export Formats</a></li>
+<li><a href="./interactive-guided-tour.html" class="">Interactive Guided Tour</a></li>
+<li><a href="./extending-the-application.html" class="">Extending the Application</a></li>
+<li><a href="./deploying-to-github-pages.html" class="">Deploying to GitHub Pages</a></li></ul></nav>
+      </aside>
+      <main class="content">
+        <h1>MicroPasts · Linked Art Generator</h1>
+<p>A <strong>100% static, client-side web application</strong> built with <strong>React, TypeScript, Vite, and Tailwind CSS</strong> that ingests museum collection data from diverse formats and APIs, maps records to the <strong><a href="https://linked.art/model/">Linked Art JSON-LD v1.0</a></strong> specification (<code>https://linked.art/ns/v1/linked-art.json</code>), saves/downloads portable mapping configurations, and runs non-blocking <strong>Web Worker batch processing</strong> to export downloadable JSON-LD dumps.</p>
+<p>Because all parsing, mapping, validation, and export run entirely in the browser, <strong>your collection data and API credentials never leave your machine</strong>, and the built application deploys directly to <strong>GitHub Pages</strong> from the <code>/docs</code> directory with zero backend dependencies.</p>
+<hr />
+<h2>Documentation Sections</h2>
+<div class="card-grid"><a class="card" href="./features.html">
+      <h3>Features</h3>
+      <p>- Heterogeneous Source Ingestion: CSV / TSV PapaParse , JSON / JSONL dot &amp; bracket path extraction , LIDO / MODS / EAD / custom XML DOMParser , IIIF Presentatio…</p>
+    </a>
+<a class="card" href="./quick-start.html">
+      <h3>Quick Start</h3>
+      <p>Prerequisites - Node.js 18+ and npm 9+ Local Development Open the local URL printed by Vite default http://localhost:5173 . Run Unit Tests Production Build GitH…</p>
+    </a>
+<a class="card" href="./architecture-project-structure.html">
+      <h3>Architecture &amp; Project Structure</h3>
+      <p>---</p>
+    </a>
+<a class="card" href="./supported-source-formats-ingestion.html">
+      <h3>Supported Source Formats &amp; Ingestion</h3>
+      <p>Format Adapter Notes --- --- --- CSV / TSV csvAdapter.ts Auto-detects , , \t , ; , \ delimiters and headers via PapaParse. JSON / JSONL jsonAdapter.ts Supports …</p>
+    </a>
+<a class="card" href="./linked-art-v1-0-target-model-reference.html">
+      <h3>Linked Art v1.0 Target Model Reference</h3>
+      <p>Every mapped record outputs @context: &quot;https://linked.art/ns/v1/linked-art.json&quot; and supports selecting any Linked Art entity type HumanMadeObject , Person , Gr…</p>
+    </a>
+<a class="card" href="./portable-mapping-files-linkedart-mapping-json.html">
+      <h3>Portable Mapping Files (`*.linkedart-mapping.json`)</h3>
+      <p>Mapping configurations can be downloaded and committed to Git for team reuse. When exported via serializeMappingConfig : - All Bearer tokens and API keys held o…</p>
+    </a>
+<a class="card" href="./transforms-museum-date-parsing.html">
+      <h3>Transforms &amp; Museum Date Parsing</h3>
+      <p>Path Syntax - Dot notation: record.title , metadata.Current Location - Indexed arrays: creators 0 .name - Wildcard array iteration: creators .name - Multiple so…</p>
+    </a>
+<a class="card" href="./batch-processing-memory-limits-export-formats.html">
+      <h3>Batch Processing, Memory Limits &amp; Export Formats</h3>
+      <p>- In-Browser Execution: Runs in a dedicated Web Worker src/workers/batchWorker.ts so the UI stays responsive, with live progress and a Cancel button. - Recommen…</p>
+    </a>
+<a class="card" href="./interactive-guided-tour.html">
+      <h3>Interactive Guided Tour</h3>
+      <p>Click Take a Tour in the top navigation bar at any time to launch an interactive driver.js walkthrough covering source ingestion, 1-click sample presets, field …</p>
+    </a>
+<a class="card" href="./extending-the-application.html">
+      <h3>Extending the Application</h3>
+      <p>- Add a new Linked Art target pattern: Add the pattern ID and metadata to TARGET_PATTERNS in src/engine/types.ts , then handle its case in src/engine/mapper.ts …</p>
+    </a>
+<a class="card" href="./deploying-to-github-pages.html">
+      <h3>Deploying to GitHub Pages</h3>
+      <p>1. Run npm run build to generate the static bundle in /docs . 2. Commit and push your repository including /docs to GitHub. 3. In GitHub, open Settings → Pages …</p>
+    </a></div>
+      </main>
+    </div>
+    <footer>
+      <strong>MicroPasts</strong> · Linked Art Generator Documentation — generated automatically from <code>README.md</code>.
+    </footer>
+    <script src="./docs.js"></script>
+  </body>
+</html>

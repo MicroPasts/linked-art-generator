@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Transforms &amp; Museum Date Parsing · MicroPasts Linked Art Generator Docs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <img src="../micropasts-logo.jpg" alt="MicroPasts" style="height:28px;width:28px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,0.25);" />
+        <span class="brand-badge">MicroPasts</span>
+        <span>Linked Art Generator · Docs</span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html">Open App &rarr;</a>
+        <a href="https://github.com/MicroPasts" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <input id="doc-search" class="search-input" type="search" placeholder="Search documentation..." aria-label="Search documentation" />
+        <ul id="doc-search-results" class="search-results"></ul>
+        <nav><ul class="nav-list"><li><a href="./index.html" class="">Overview</a></li>
+<li><a href="./features.html" class="">Features</a></li>
+<li><a href="./quick-start.html" class="">Quick Start</a></li>
+<li><a href="./architecture-project-structure.html" class="">Architecture &amp; Project Structure</a></li>
+<li><a href="./supported-source-formats-ingestion.html" class="">Supported Source Formats &amp; Ingestion</a></li>
+<li><a href="./linked-art-v1-0-target-model-reference.html" class="">Linked Art v1.0 Target Model Reference</a></li>
+<li><a href="./portable-mapping-files-linkedart-mapping-json.html" class="">Portable Mapping Files (`*.linkedart-mapping.json`)</a></li>
+<li><a href="./transforms-museum-date-parsing.html" class="active">Transforms &amp; Museum Date Parsing</a></li>
+<li><a href="./batch-processing-memory-limits-export-formats.html" class="">Batch Processing, Memory Limits &amp; Export Formats</a></li>
+<li><a href="./interactive-guided-tour.html" class="">Interactive Guided Tour</a></li>
+<li><a href="./extending-the-application.html" class="">Extending the Application</a></li>
+<li><a href="./deploying-to-github-pages.html" class="">Deploying to GitHub Pages</a></li></ul></nav>
+      </aside>
+      <main class="content">
+        <h1>Transforms &amp; Museum Date Parsing</h1>
+<h3 id="path-syntax">Path Syntax</h3>
+<ul>
+<li>Dot notation: <code>record.title</code>, <code>metadata.Current Location</code></li>
+<li>Indexed arrays: <code>creators[0].name</code></li>
+<li>Wildcard array iteration: <code>creators[].name</code></li>
+<li>Multiple source paths combined: comma-separated paths in a rule's source input.</li>
+</ul>
+<h3 id="date-parsing-parsemuseumdate">Date Parsing (<code>parseMuseumDate</code>)</h3>
+<p>Automatically extracts ISO 8601 <code>begin_of_the_begin</code> and <code>end_of_the_end</code> bounds for <code>TimeSpan</code> from common museum date expressions:</p>
+<ul>
+<li>Exact ISO dates: <code>1889-06-15</code></li>
+<li>Single years &amp; circa: <code>1621</code>, <code>ca. 1780</code>, <code>circa 1500</code></li>
+<li>Year ranges: <code>1879-1880</code>, <code>1650–1675</code>, <code>1650/1675</code></li>
+<li>Decades: <code>1940s</code></li>
+<li>Centuries: <code>12th century</code>, <code>19th century</code></li>
+</ul>
+<hr />
+<nav class="pager">
+    <span><a href="./portable-mapping-files-linkedart-mapping-json.html">&larr; Portable Mapping Files (`*.linkedart-mapping.json`)</a></span>
+    <span><a href="./batch-processing-memory-limits-export-formats.html">Batch Processing, Memory Limits &amp; Export Formats &rarr;</a></span>
+  </nav>
+      </main>
+    </div>
+    <footer>
+      <strong>MicroPasts</strong> · Linked Art Generator Documentation — generated automatically from <code>README.md</code>.
+    </footer>
+    <script src="./docs.js"></script>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-mp-purple: #2c1f6d;
+  --color-mp-purple-hover: #211654;
+  --color-mp-purple-light: #6d5bd0;
+  --color-mp-pink: #ffd4cb;
+  --color-mp-pastel: #9cc2cb;
+  --color-mp-ink: #120d1a;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Sorts Mill Goudy", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: "Public Sans", system-ui, -apple-system, sans-serif;
+    @apply bg-[#f8f7fc] text-[#120d1a] antialiased dark:bg-[#0f0c1a] dark:text-[#f3f1fa];
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(44, 31, 109, 0.25);
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(167, 139, 250, 0.3);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(44, 31, 109, 0.45);
+}

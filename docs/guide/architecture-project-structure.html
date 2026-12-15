@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Architecture &amp; Project Structure · MicroPasts Linked Art Generator Docs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <img src="../micropasts-logo.jpg" alt="MicroPasts" style="height:28px;width:28px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,0.25);" />
+        <span class="brand-badge">MicroPasts</span>
+        <span>Linked Art Generator · Docs</span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html">Open App &rarr;</a>
+        <a href="https://github.com/MicroPasts" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <input id="doc-search" class="search-input" type="search" placeholder="Search documentation..." aria-label="Search documentation" />
+        <ul id="doc-search-results" class="search-results"></ul>
+        <nav><ul class="nav-list"><li><a href="./index.html" class="">Overview</a></li>
+<li><a href="./features.html" class="">Features</a></li>
+<li><a href="./quick-start.html" class="">Quick Start</a></li>
+<li><a href="./architecture-project-structure.html" class="active">Architecture &amp; Project Structure</a></li>
+<li><a href="./supported-source-formats-ingestion.html" class="">Supported Source Formats &amp; Ingestion</a></li>
+<li><a href="./linked-art-v1-0-target-model-reference.html" class="">Linked Art v1.0 Target Model Reference</a></li>
+<li><a href="./portable-mapping-files-linkedart-mapping-json.html" class="">Portable Mapping Files (`*.linkedart-mapping.json`)</a></li>
+<li><a href="./transforms-museum-date-parsing.html" class="">Transforms &amp; Museum Date Parsing</a></li>
+<li><a href="./batch-processing-memory-limits-export-formats.html" class="">Batch Processing, Memory Limits &amp; Export Formats</a></li>
+<li><a href="./interactive-guided-tour.html" class="">Interactive Guided Tour</a></li>
+<li><a href="./extending-the-application.html" class="">Extending the Application</a></li>
+<li><a href="./deploying-to-github-pages.html" class="">Deploying to GitHub Pages</a></li></ul></nav>
+      </aside>
+      <main class="content">
+        <h1>Architecture &amp; Project Structure</h1>
+<pre><code class="lang-text">linked-art-generator/
+├── docs/                        # Built static site ready for GitHub Pages
+├── index.html                   # SPA entry point
+├── vite.config.ts               # Vite config (base: './', outDir: 'docs')
+├── tailwind.config.js           # Tailwind CSS config (class-based dark mode)
+└── src/
+    ├── adapters/                # Format-specific client-side parsers
+    │   ├── csvAdapter.ts        # CSV / TSV via PapaParse
+    │   ├── jsonAdapter.ts       # JSON / JSONL + root path extraction
+    │   ├── xmlAdapter.ts        # LIDO / MODS / EAD XML via DOMParser
+    │   ├── iiifAdapter.ts       # IIIF Presentation v2 &amp; v3 Manifests
+    │   ├── schemaAdapter.ts     # JSON Schema &amp; field catalog offline parser
+    │   └── apiAdapter.ts        # Client-side REST fetch with pagination &amp; CORS handling
+    ├── engine/                  # Pure TypeScript mapping &amp; validation core
+    │   ├── types.ts             # MappingConfig, LinkedArtObject, 52 target patterns
+    │   ├── path.ts              # Dot/bracket/wildcard path extraction &amp; schema inference
+    │   ├── transforms.ts        # String transforms, lookup tables, museum date parser
+    │   ├── mapper.ts            # Record -&gt; LinkedArtObject transformation engine
+    │   ├── validator.ts         # Linked Art JSON-LD validation rules
+    │   ├── mappingIO.ts         # Portable *.linkedart-mapping.json import/export
+    │   └── engine.test.ts       # Vitest unit test suite
+    ├── workers/
+    │   ├── batchWorker.ts       # Web Worker for non-blocking batch mapping
+    │   └── runBatch.ts          # Worker runner with async chunk fallback &amp; cancellation
+    ├── exporters/
+    │   └── exportDumps.ts       # Chunked .jsonl, .json, and JSZip .zip generators
+    ├── samples/
+    │   └── presets.ts           # Built-in museum CSV, JSON, XML, IIIF, Schema &amp; API presets
+    └── components/              # Tailwind CSS UI
+        ├── SourcePanel.tsx      # File upload, paste, sample presets &amp; REST API panel
+        ├── MappingPanel.tsx     # Source field inspector &amp; mapping rule editor
+        ├── PreviewPanel.tsx     # Full-width live JSON-LD preview &amp; validation panel
+        ├── BatchExportPanel.tsx # Web Worker batch runner &amp; dump downloads
+        └── tour.ts              # Interactive driver.js guided tour</code></pre>
+<hr />
+<nav class="pager">
+    <span><a href="./quick-start.html">&larr; Quick Start</a></span>
+    <span><a href="./supported-source-formats-ingestion.html">Supported Source Formats &amp; Ingestion &rarr;</a></span>
+  </nav>
+      </main>
+    </div>
+    <footer>
+      <strong>MicroPasts</strong> · Linked Art Generator Documentation — generated automatically from <code>README.md</code>.
+    </footer>
+    <script src="./docs.js"></script>
+  </body>
+</html>
